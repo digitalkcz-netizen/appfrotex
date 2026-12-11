@@ -1,11 +1,19 @@
+# FROTEX - Controle de Frota
 
-  # Planilha de Controle de Frota
+App para o cooperado do transporte complementar (topics e vans) controlar a frota: arrecadação diária por carro, despesas, equipe (motoristas e cobradores), contas com lembrete de vencimento, painel por período e ranking.
 
-  This is a code bundle for Planilha de Controle de Frota. The original project is available at https://www.figma.com/design/dpzs509PIGQZSZstM68kiI/Planilha-de-Controle-de-Frota.
+- React + Vite + TypeScript + Tailwind
+- Supabase (projeto "Controle do Cooperado"): Auth, Postgres com RLS, edge function `billing` (InfinitePay)
+- Deploy automático na Vercel a cada push na `main`
 
-  ## Running the code
+## Variáveis de ambiente
+```
+VITE_SUPABASE_URL=https://jshwetpwwieagcsuozsa.supabase.co
+VITE_SUPABASE_KEY=<chave publishable do Supabase>
+```
 
-  Run `npm i` to install the dependencies.
-
-  Run `npm run dev` to start the development server.
-  
+## Rodar local
+```
+npm install
+npm run dev
+```

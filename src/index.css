@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+html, body, #root { min-height: 100%; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: #020617;
+  -webkit-font-smoothing: antialiased;
+}
+input, select, button, textarea { font: inherit; }
+@layer components {
+.field {
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #111827;
+}
+.field:focus { outline: 2px solid #3b82f6; outline-offset: 0; border-color: transparent; }
+}
