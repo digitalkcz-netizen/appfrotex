@@ -35,12 +35,12 @@ export function TeamManager() {
     <div className="space-y-6">
       {!c.open && (
         <AddButton onClick={() => c.start()} label="Adicionar pessoa">
-          <p className="text-sm text-blue-100">Motoristas e cobradores aparecem na arrecadação e no ranking.</p>
+          <p className="text-sm text-slate-600">Motoristas e cobradores aparecem na arrecadação e no ranking.</p>
         </AddButton>
       )}
 
       {c.open && (
-        <FormShell title={c.editingId ? 'Editar pessoa' : 'Nova pessoa na equipe'} onSubmit={submit} onCancel={c.reset} saving={c.saving} color="bg-blue-600 hover:bg-blue-700">
+        <FormShell title={c.editingId ? 'Editar pessoa' : 'Nova pessoa na equipe'} onSubmit={submit} onCancel={c.reset} saving={c.saving}>
           <Field label="Nome"><input className="field" value={f.name} onChange={(e) => c.set({ name: e.target.value })} required /></Field>
           <Field label="Função">
             <select className="field" value={f.role} onChange={(e) => c.set({ role: e.target.value as Person['role'] })}>
@@ -59,7 +59,7 @@ export function TeamManager() {
               <input className="field" inputMode="decimal" value={f.pay_value} placeholder={f.pay_type === 'percentual' ? '10' : '0,00'} onChange={(e) => c.set({ pay_value: e.target.value })} />
             </Field>
           )}
-          <label className="flex items-center gap-2 text-sm text-gray-700 md:col-span-2">
+          <label className="flex items-center gap-2 text-sm text-slate-700 md:col-span-2">
             <input type="checkbox" checked={f.active} onChange={(e) => c.set({ active: e.target.checked })} className="h-4 w-4" /> Trabalhando atualmente
           </label>
         </FormShell>
@@ -67,14 +67,14 @@ export function TeamManager() {
 
       <TableShell head={['Nome', 'Função', 'Pagamento', 'Veículo', 'Situação', '']} isEmpty={team.length === 0} empty="Ninguém cadastrado. Adicione seus motoristas e cobradores.">
         {sorted.map((p) => (
-          <tr key={p.id} className={`hover:bg-gray-50 ${p.active ? '' : 'opacity-60'}`}>
+          <tr key={p.id} className={`hover:bg-slate-50 ${p.active ? '' : 'opacity-60'}`}>
             <td className="px-4 py-3">
-              <p className="font-medium text-gray-900">{p.name}</p>
-              {p.phone && <a href={`https://wa.me/55${p.phone.replace(/\D/g, '')}`} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-xs text-green-700 hover:underline"><Phone className="h-3 w-3" />{p.phone}</a>}
+              <p className="font-medium text-slate-900">{p.name}</p>
+              {p.phone && <a href={`https://wa.me/55${p.phone.replace(/\D/g, '')}`} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-xs text-emerald-700 hover:underline"><Phone className="h-3 w-3" />{p.phone}</a>}
             </td>
-            <td className="px-4 py-3 text-gray-600">{ROLE_LABEL[p.role]}</td>
-            <td className="whitespace-nowrap px-4 py-3 text-gray-600">{payText(p)}</td>
-            <td className="px-4 py-3 text-gray-600">{p.vehicle_id ? plate(p.vehicle_id) : '—'}</td>
+            <td className="px-4 py-3 text-slate-600">{ROLE_LABEL[p.role]}</td>
+            <td className="whitespace-nowrap px-4 py-3 text-slate-600">{payText(p)}</td>
+            <td className="px-4 py-3 text-slate-600">{p.vehicle_id ? plate(p.vehicle_id) : '—'}</td>
             <td className="px-4 py-3"><Badge tone={p.active ? 'green' : 'gray'}>{p.active ? 'Ativo' : 'Afastado'}</Badge></td>
             <td className="px-4 py-3"><RowActions name={p.name} onEdit={() => edit(p)} onDelete={() => confirm(`Excluir ${p.name}? Os lançamentos ficam, só sem o nome.`) && remove('team', p.id)} /></td>
           </tr>

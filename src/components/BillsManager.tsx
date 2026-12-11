@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import { useFleet, type Bill } from '@/context/FleetContext';
 import { COOP_TAX, RECUR_LABEL, addDays, daysBetween } from '@/lib/fleet';
 import { brl, fmtDate, parseMoney, today } from '@/lib/format';
-import { AddButton, Badge, Field, FormShell, PersonSelect, RowActions, TableShell, VehicleSelect, useCrud } from './common';
+import { AddButton, Badge, Field, FormShell, PersonSelect, RowActions, TableShell, VehicleSelect, useCrud, SubTabs } from './common';
 import { CategorySelect } from './ExpenseManager';
 
 const blank = () => ({ description: '', category: COOP_TAX, vehicle_id: '', person_id: '', amount: '', due_date: today(), recurrence: 'monthly' as Bill['recurrence'] });
@@ -62,32 +62,26 @@ export function BillsManager() {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <Stat icon={AlertTriangle} tone="from-red-600 to-red-700" label="Vencidas" count={overdue.length} value={sum(overdue)} />
-        <Stat icon={BellRing} tone="from-amber-500 to-orange-600" label="Próximos 7 dias" count={week.length} value={sum(week)} />
-        <Stat icon={Repeat} tone="from-slate-600 to-slate-700" label="Próximos 30 dias" count={month.length} value={sum(month)} />
+        <Stat icon={AlertTriangle} tone="danger" label="Vencidas" count={overdue.length} value={sum(overdue)} />
+        <Stat icon={BellRing} tone="warn" label="Próximos 7 dias" count={week.length} value={sum(week)} />
+        <Stat icon={Repeat} tone="neutral" label="Próximos 30 dias" count={month.length} value={sum(month)} />
       </div>
 
       {!c.open && (
-        <AddButton onClick={() => c.start()} label="Nova conta / lembrete" color="bg-amber-600 hover:bg-amber-700">
-          <div className="flex rounded-lg bg-white/10 p-1 text-sm">
-            {(['open', 'paid'] as const).map((k) => (
-              <button key={k} onClick={() => setTab(k)} className={`rounded-md px-3 py-1.5 font-medium ${tab === k ? 'bg-white text-slate-900' : 'text-white'}`}>
-                {k === 'open' ? `Em aberto (${open.length})` : `Pagas (${paid.length})`}
-              </button>
-            ))}
-          </div>
+        <AddButton onClick={() => c.start()} label="Nova conta / lembrete">
+          <SubTabs value={tab} onChange={setTab} items={[['open', 'Em aberto', open.length], ['paid', 'Pagas', paid.length]]} />
         </AddButton>
       )}
 
       {c.open && (
-        <FormShell title={c.editingId ? 'Editar conta' : 'Nova conta a pagar'} onSubmit={submit} onCancel={c.reset} saving={c.saving} color="bg-amber-600 hover:bg-amber-700"
+        <FormShell title={c.editingId ? 'Editar conta' : 'Nova conta a pagar'} onSubmit={submit} onCancel={c.reset} saving={c.saving}
           footer={!c.editingId && (
             <div className="mt-4">
-              <p className="mb-2 text-xs font-medium text-gray-500">Atalhos</p>
+              <p className="mb-2 text-xs font-medium text-slate-500">Atalhos</p>
               <div className="flex flex-wrap gap-2">
                 {PRESETS.map((p) => (
                   <button type="button" key={p.label} onClick={() => c.set({ description: p.label, category: p.category, recurrence: p.recurrence })}
-                    className="rounded-full border border-gray-300 px-3 py-1 text-xs text-gray-700 hover:border-amber-500 hover:bg-amber-50">{p.label}</button>
+                    className="rounded-full border border-slate-300 px-3 py-1 text-xs text-slate-700 hover:border-slate-500 hover:bg-slate-50">{p.label}</button>
                 ))}
               </div>
             </div>
@@ -115,20 +109,20 @@ export function BillsManager() {
         {list.map((b) => {
           const d = dueText(b.due_date);
           return (
-            <tr key={b.id} className="hover:bg-gray-50">
+            <tr key={b.id} className="hover:bg-slate-50">
               <td className="whitespace-nowrap px-4 py-3">
-                <p className="text-gray-900">{fmtDate(b.paid_at ?? b.due_date)}</p>
+                <p className="text-slate-900">{fmtDate(b.paid_at ?? b.due_date)}</p>
                 {!b.paid_at && <Badge tone={d.tone}>{d.text}</Badge>}
               </td>
               <td className="px-4 py-3">
-                <p className="font-medium text-gray-900">{b.description}</p>
-                <p className="text-xs text-gray-500">{b.category}{b.recurrence !== 'none' && ` · ${RECUR_LABEL[b.recurrence].toLowerCase()}`}</p>
+                <p className="font-medium text-slate-900">{b.description}</p>
+                <p className="text-xs text-slate-500">{b.category}{b.recurrence !== 'none' && ` · ${RECUR_LABEL[b.recurrence].toLowerCase()}`}</p>
               </td>
-              <td className="px-4 py-3 text-gray-600">{plate(b.vehicle_id)}</td>
-              <td className="whitespace-nowrap px-4 py-3 font-semibold text-gray-900">{b.amount ? brl(b.amount) : '—'}</td>
+              <td className="px-4 py-3 text-slate-600">{plate(b.vehicle_id)}</td>
+              <td className="whitespace-nowrap px-4 py-3 font-semibold text-slate-900">{b.amount ? brl(b.amount) : '—'}</td>
               <td className="px-4 py-3">
                 {!b.paid_at ? (
-                  <button onClick={() => setPaying(b)} className="flex items-center gap-1 whitespace-nowrap rounded-lg bg-green-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-green-700">
+                  <button onClick={() => setPaying(b)} className="flex items-center gap-1 whitespace-nowrap rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700">
                     <CheckCircle2 className="h-3.5 w-3.5" /> Marcar paga
                   </button>
                 ) : <Badge tone="green">Lançada nas despesas</Badge>}
@@ -144,12 +138,15 @@ export function BillsManager() {
   );
 }
 
-function Stat({ icon: Icon, tone, label, count, value }: { icon: typeof AlertTriangle; tone: string; label: string; count: number; value: number }) {
+function Stat({ icon: Icon, tone, label, count, value }: { icon: typeof AlertTriangle; tone: 'danger' | 'warn' | 'neutral'; label: string; count: number; value: number }) {
+  const active = count > 0;
+  const mark = !active ? 'text-slate-400' : tone === 'danger' ? 'text-rose-700' : tone === 'warn' ? 'text-amber-700' : 'text-slate-500';
+  const edge = active && tone === 'danger' ? 'border-rose-200' : active && tone === 'warn' ? 'border-amber-200' : 'border-slate-200';
   return (
-    <div className={`rounded-xl bg-gradient-to-br ${tone} p-4 text-white shadow-lg`}>
-      <p className="flex items-center gap-2 text-sm opacity-90"><Icon className="h-4 w-4" />{label}</p>
-      <p className="mt-1 text-2xl font-bold">{brl(value)}</p>
-      <p className="text-xs opacity-80">{count} conta(s)</p>
+    <div className={`rounded-xl border ${edge} bg-white p-4 shadow-sm`}>
+      <p className={`flex items-center gap-2 text-xs font-medium uppercase tracking-wide ${mark}`}><Icon className="h-4 w-4" />{label}</p>
+      <p className="mt-1 text-2xl font-bold text-slate-900">{brl(value)}</p>
+      <p className="text-xs text-slate-500">{count} conta(s)</p>
     </div>
   );
 }
@@ -168,14 +165,14 @@ function PayDialog({ bill, onClose, onPay }: { bill: Bill; onClose: () => void; 
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
       <form onSubmit={submit} onClick={(e) => e.stopPropagation()} className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-6 shadow-2xl">
         <div>
-          <h3 className="text-lg font-bold text-gray-900">Pagar "{bill.description}"</h3>
-          <p className="text-sm text-gray-500">Vira uma despesa{bill.recurrence !== 'none' ? ' e a próxima conta é agendada automaticamente' : ''}.</p>
+          <h3 className="text-lg font-bold text-slate-900">Pagar "{bill.description}"</h3>
+          <p className="text-sm text-slate-500">Vira uma despesa{bill.recurrence !== 'none' ? ' e a próxima conta é agendada automaticamente' : ''}.</p>
         </div>
         <Field label="Data do pagamento"><input className="field" type="date" value={date} onChange={(e) => setDate(e.target.value)} required /></Field>
         <Field label="Valor pago (R$)"><input className="field" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} autoFocus required /></Field>
         <div className="flex gap-3">
-          <button disabled={busy} className="flex-1 rounded-lg bg-green-600 py-2.5 font-semibold text-white hover:bg-green-700 disabled:opacity-60">Confirmar pagamento</button>
-          <button type="button" onClick={onClose} className="rounded-lg bg-gray-200 px-4 py-2.5 font-medium text-gray-800">Cancelar</button>
+          <button disabled={busy} className="flex-1 rounded-lg bg-blue-600 py-2.5 font-semibold text-white hover:bg-blue-700 disabled:opacity-60">Confirmar pagamento</button>
+          <button type="button" onClick={onClose} className="rounded-lg bg-slate-200 px-4 py-2.5 font-medium text-slate-800">Cancelar</button>
         </div>
       </form>
     </div>

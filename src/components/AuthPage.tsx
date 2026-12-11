@@ -43,26 +43,26 @@ export function AuthPage({ trialDays }: { trialDays: number }) {
   };
 
   const features = [
-    { icon: TrendingUp, tone: 'bg-green-500/20 text-green-400', title: 'Arrecadação de cada carro', text: 'Quanto cada topic e van rende por dia, semana e mês, e quanto sobra de lucro' },
-    { icon: Users, tone: 'bg-blue-500/20 text-blue-400', title: 'Equipe, contas e lembretes', text: 'Motoristas, cobradores, taxa da cooperativa, IPVA, seguro e parcelas sem esquecer nada' },
-    { icon: Shield, tone: 'bg-purple-500/20 text-purple-400', title: 'Dados na nuvem', text: 'Acesse do celular ou do computador, sem perder nada' },
+    { icon: TrendingUp, tone: 'bg-white/10 text-slate-200', title: 'Arrecadação de cada carro', text: 'Quanto cada topic e van rende por dia, semana e mês, e quanto sobra de lucro' },
+    { icon: Users, tone: 'bg-white/10 text-slate-200', title: 'Equipe, contas e lembretes', text: 'Motoristas, cobradores, taxa da cooperativa, IPVA, seguro e parcelas sem esquecer nada' },
+    { icon: Shield, tone: 'bg-white/10 text-slate-200', title: 'Dados na nuvem', text: 'Acesse do celular ou do computador, sem perder nada' },
   ];
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 p-4">
+    <div className="flex min-h-screen items-center justify-center bg-slate-900 p-4">
       <div className="grid w-full max-w-5xl grid-cols-1 items-center gap-8 lg:grid-cols-2">
         <div className="hidden space-y-6 text-white lg:block">
           <div className="mb-8"><Logo size="lg" /></div>
           {features.map(({ icon: Icon, tone, title, text }) => (
             <div key={title} className="flex items-start gap-4 rounded-xl border border-white/10 bg-white/5 p-4">
               <div className={`rounded-lg p-3 ${tone}`}><Icon className="h-6 w-6" /></div>
-              <div><h3 className="mb-1 text-lg font-semibold">{title}</h3><p className="text-sm text-blue-200">{text}</p></div>
+              <div><h3 className="mb-1 text-lg font-semibold">{title}</h3><p className="text-sm text-slate-400">{text}</p></div>
             </div>
           ))}
-          <div className="rounded-xl border border-green-500/30 bg-green-500/10 p-4 text-sm text-green-200">
+          <div className="rounded-xl border border-white/10 bg-white/5 p-4 text-sm text-slate-300">
             <CheckCircle2 className="mr-1 inline h-4 w-4" /> <strong>{trialDays} dias grátis</strong> para testar, sem cartão. Exporte tudo para o Excel quando quiser.
           </div>
-          <a href="/demo" className="flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 p-4 font-semibold text-white hover:bg-white/20">
+          <a href="/demo" className="flex items-center justify-center gap-2 rounded-xl border border-white/20 p-4 font-semibold text-white hover:bg-white/10">
             <PlayCircle className="h-5 w-5" /> Ver demonstração com dados de exemplo
           </a>
         </div>
@@ -73,20 +73,20 @@ export function AuthPage({ trialDays }: { trialDays: number }) {
           </div>
 
           {mode !== 'forgot' ? (
-            <div className="mb-6 flex gap-2 rounded-lg bg-gray-100 p-1">
+            <div className="mb-6 flex gap-2 rounded-lg bg-slate-100 p-1">
               {(['login', 'signup'] as const).map((m) => (
                 <button key={m} type="button" onClick={() => switchTo(m)}
-                  className={`flex-1 rounded-lg px-4 py-3 font-medium transition-all ${mode === m ? 'bg-white text-blue-600 shadow' : 'text-gray-600 hover:text-gray-800'}`}>
+                  className={`flex-1 rounded-lg px-4 py-3 font-medium transition-all ${mode === m ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-800'}`}>
                   {m === 'login' ? <><LogIn className="mr-2 inline h-4 w-4" />Entrar</> : <><UserPlus className="mr-2 inline h-4 w-4" />Criar conta</>}
                 </button>
               ))}
             </div>
           ) : (
-            <h2 className="mb-2 text-xl font-bold text-gray-800">Recuperar senha</h2>
+            <h2 className="mb-2 text-xl font-bold text-slate-800">Recuperar senha</h2>
           )}
 
           {mode === 'signup' && (
-            <p className="mb-4 rounded-lg bg-green-50 p-3 text-sm text-green-800">Comece com <strong>{trialDays} dias grátis</strong>. Sem cartão de crédito.</p>
+            <p className="mb-4 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">Comece com <strong>{trialDays} dias grátis</strong>. Sem cartão de crédito.</p>
           )}
 
           <form onSubmit={submit} className="space-y-4">
@@ -104,18 +104,18 @@ export function AuthPage({ trialDays }: { trialDays: number }) {
                 placeholder={mode === 'login' ? 'Sua senha' : 'Mínimo 6 caracteres'} type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} />
             )}
 
-            {error && <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-600">{error}</p>}
+            {error && <p className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
             {info && <p className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800">{info}</p>}
 
-            <button type="submit" disabled={loading} className="w-full rounded-lg bg-gradient-to-r from-blue-600 to-blue-700 py-3 font-semibold text-white shadow-lg hover:from-blue-700 hover:to-blue-800 disabled:opacity-50">
+            <button type="submit" disabled={loading} className="w-full rounded-lg bg-blue-600 py-3 font-semibold text-white hover:bg-blue-700 disabled:opacity-50">
               {loading ? 'Aguarde…' : mode === 'login' ? 'Entrar' : mode === 'signup' ? `Começar teste grátis` : 'Enviar link'}
             </button>
           </form>
 
-          <div className="mt-5 text-center text-sm text-gray-500">
+          <div className="mt-5 text-center text-sm text-slate-500">
             {mode === 'login' && <button onClick={() => switchTo('forgot')} className="font-medium text-blue-600 hover:text-blue-700">Esqueci minha senha</button>}
             {mode !== 'forgot' && (
-              <a href="/demo" className="mt-4 flex items-center justify-center gap-2 rounded-lg border border-blue-200 py-2.5 font-medium text-blue-700 hover:bg-blue-50 lg:hidden">
+              <a href="/demo" className="mt-4 flex items-center justify-center gap-2 rounded-lg border border-slate-300 py-2.5 font-medium text-slate-700 hover:bg-slate-50 lg:hidden">
                 <PlayCircle className="h-4 w-4" /> Ver demonstração
               </a>
             )}
@@ -135,7 +135,7 @@ function Input({ icon: Icon, label, value, onChange, placeholder, type = 'text',
 }) {
   return (
     <label className="block">
-      <span className="mb-2 block text-sm font-medium text-gray-700"><Icon className="mr-1 inline h-4 w-4" />{label}</span>
+      <span className="mb-2 block text-sm font-medium text-slate-700"><Icon className="mr-1 inline h-4 w-4" />{label}</span>
       <input className="field py-3" type={type} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} required={required} autoComplete={autoComplete} />
     </label>
   );

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Toaster, toast } from 'sonner';
-import { BellRing, LayoutDashboard, Lightbulb, LogOut, Shield, Trophy, TrendingDown, TrendingUp, Truck, UserCircle, UserCog, Users } from 'lucide-react';
+import { ArrowLeftRight, BellRing, CalendarCheck, LayoutDashboard, LogOut, Route, Shield, Trophy, Truck, UserCircle, UserCog } from 'lucide-react';
 import { AuthProvider, useAuth, type Profile } from '@/context/AuthContext';
 import { FleetProvider, useFleet } from '@/context/FleetContext';
 import { supabase } from '@/lib/supabase';
@@ -20,45 +20,79 @@ import { ProfileDialog } from '@/components/ProfileDialog';
 import { BlockedScreen, PlanBanner } from '@/components/Subscription';
 import { LegalPage } from '@/components/Legal';
 import { Logo } from '@/components/Logo';
-import { Spinner } from '@/components/common';
+import { Spinner, SubTabs } from '@/components/common';
+import { LinesManager } from '@/components/LinesManager';
+import { TodayFlow } from '@/components/TodayFlow';
 
 const TABS = [
+  { id: 'today', label: 'Hoje', icon: CalendarCheck },
   { id: 'dashboard', label: 'Painel', icon: LayoutDashboard },
-  { id: 'income', label: 'Arrecadação', icon: TrendingUp },
-  { id: 'expenses', label: 'Despesas', icon: TrendingDown },
+  { id: 'lines', label: 'Linhas', icon: Route },
+  { id: 'entries', label: 'Lançamentos', icon: ArrowLeftRight },
   { id: 'bills', label: 'Contas', icon: BellRing },
-  { id: 'vehicles', label: 'Veículos', icon: Truck },
-  { id: 'team', label: 'Equipe', icon: Users },
-  { id: 'ranking', label: 'Ranking', icon: Trophy },
-  { id: 'tips', label: 'Dicas', icon: Lightbulb },
+  { id: 'fleet', label: 'Frota', icon: Truck },
+  { id: 'performance', label: 'Desempenho', icon: Trophy },
 ] as const;
 type TabId = (typeof TABS)[number]['id'];
 
+function Entries() {
+  const { incomes, expenses } = useFleet();
+  const [t, setT] = useState<'in' | 'out'>('in');
+  return <div className="space-y-5"><SubTabs value={t} onChange={setT} items={[['in', 'Arrecadação', incomes.length], ['out', 'Despesas', expenses.length]]} />{t === 'in' ? <IncomeManager /> : <ExpenseManager />}</div>;
+}
+function Fleet() {
+  const { vehicles, team } = useFleet();
+  const [t, setT] = useState<'v' | 't'>('v');
+  return <div className="space-y-5"><SubTabs value={t} onChange={setT} items={[['v', 'Veículos', vehicles.length], ['t', 'Equipe', team.length]]} />{t === 'v' ? <VehicleManager /> : <TeamManager />}</div>;
+}
+function Performance() {
+  const [t, setT] = useState<'r' | 'd'>('r');
+  return <div className="space-y-5"><SubTabs value={t} onChange={setT} items={[['r', 'Ranking'], ['d', 'Dicas para lucrar mais']]} />{t === 'r' ? <RankingView /> : <TipsView />}</div>;
+}
+
+const TITLES: Record<TabId, [string, string]> = {
+  today: ['Rotina do dia', 'Saída dos carros, viagens e acerto com o motorista, em ordem.'],
+  dashboard: ['Painel', 'Quanto a frota arrecadou, gastou e lucrou no período.'],
+  lines: ['Linhas e horários', 'Trajetos, tarifas, escala de saídas e o resultado de cada linha.'],
+  entries: ['Lançamentos', 'Tudo que entrou e saiu, inclusive o que veio dos fechamentos do dia.'],
+  bills: ['Contas a pagar', 'Lembretes de vencimento: taxa da cooperativa, parcelas, seguro, IPVA.'],
+  fleet: ['Frota', 'Veículos e equipe.'],
+  performance: ['Desempenho', 'Comparativo entre carros e motoristas.'],
+};
+
 function FleetTabs() {
   const { loading, alerts } = useFleet();
-  const [tab, setTab] = useState<TabId>('dashboard');
+  const [tab, setTab] = useState<TabId>('today');
   const go = (t: string) => { setTab(t as TabId); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const due = alerts.overdue.length + alerts.soon.length;
   const view = {
-    dashboard: <Dashboard go={go} />, income: <IncomeManager />, expenses: <ExpenseManager />, bills: <BillsManager />,
-    vehicles: <VehicleManager />, team: <TeamManager />, ranking: <RankingView />, tips: <TipsView />,
+    today: <TodayFlow />, dashboard: <Dashboard go={go} />, lines: <LinesManager />, entries: <Entries />,
+    bills: <BillsManager />, fleet: <Fleet />, performance: <Performance />,
   }[tab];
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/5 shadow-2xl backdrop-blur-lg">
-      <nav className="grid grid-cols-4 gap-1.5 p-2 md:grid-cols-8 md:gap-2 md:p-3" aria-label="Seções">
-        {TABS.map(({ id, label, icon: Icon }) => (
-          <button key={id} onClick={() => go(id)} aria-current={tab === id ? 'page' : undefined}
-            className={`relative flex flex-col items-center justify-center gap-1 rounded-lg px-1 py-2.5 text-[11px] font-medium transition-colors sm:text-sm lg:flex-row lg:gap-2 ${
-              tab === id ? 'bg-white text-blue-700 shadow' : 'text-blue-100 hover:bg-white/10'}`}>
-            <Icon className="h-4 w-4" />{label}
-            {id === 'bills' && due > 0 && (
-              <span className={`absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold text-white ${alerts.overdue.length ? 'bg-red-500' : 'bg-amber-500'}`}>{due}</span>
-            )}
-          </button>
-        ))}
+    <>
+      <nav className="sticky top-0 z-20 border-b border-slate-200 bg-white" aria-label="Seções">
+        <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-2 md:px-4">
+          {TABS.map(({ id, label, icon: Icon }) => (
+            <button key={id} onClick={() => go(id)} aria-current={tab === id ? 'page' : undefined}
+              className={`relative flex shrink-0 items-center gap-2 border-b-2 px-3 py-3 text-sm font-medium transition-colors ${
+                tab === id ? 'border-blue-600 text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-800'}`}>
+              <Icon className="h-4 w-4" />{label}
+              {id === 'bills' && due > 0 && (
+                <span className={`flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] font-bold text-white ${alerts.overdue.length ? 'bg-rose-600' : 'bg-amber-500'}`}>{due}</span>
+              )}
+            </button>
+          ))}
+        </div>
       </nav>
-      <div className="p-3 md:p-6">{loading ? <Spinner /> : view}</div>
-    </div>
+      <main className="mx-auto max-w-7xl px-3 py-5 md:px-4 md:py-6">
+        <div className="mb-5">
+          <h2 className="text-xl font-bold text-slate-900 md:text-2xl">{TITLES[tab][0]}</h2>
+          <p className="text-sm text-slate-500">{TITLES[tab][1]}</p>
+        </div>
+        {loading ? <Spinner /> : view}
+      </main>
+    </>
   );
 }
 
@@ -68,28 +102,28 @@ function UserMenu({ profile, onLogout }: { profile: Profile; onLogout: () => voi
   const admin = profile.role === 'admin';
   return (
     <div className="relative">
-      <button onClick={() => setOpen(!open)} className="flex items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-4 py-2 text-white hover:bg-white/20">
+      <button onClick={() => setOpen(!open)} className="flex items-center gap-2 rounded-lg border border-white/15 px-3 py-2 text-sm text-white hover:bg-white/10">
         {admin ? <Shield className="h-5 w-5" /> : <UserCircle className="h-5 w-5" />}
         <span className="hidden font-medium sm:inline">{profile.name.split(' ')[0]}</span>
       </button>
       {open && (
         <>
           <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
-          <div className="absolute right-0 z-20 mt-2 w-64 rounded-lg border border-gray-200 bg-white shadow-xl">
-            <div className="border-b border-gray-200 p-4">
-              <p className="font-semibold text-gray-800">{profile.name}</p>
-              <p className="text-sm text-gray-600">{profile.email}</p>
-              {(profile.cooperative || profile.city) && <p className="text-xs text-gray-500">{[profile.cooperative, profile.city].filter(Boolean).join(' · ')}</p>}
-              {admin ? <span className="mt-2 inline-block rounded bg-purple-100 px-2 py-1 text-xs font-medium text-purple-800">Administrador</span> : (
-                <p className="mt-1 text-xs text-gray-500">
+          <div className="absolute right-0 z-20 mt-2 w-64 rounded-lg border border-slate-200 bg-white shadow-xl">
+            <div className="border-b border-slate-200 p-4">
+              <p className="font-semibold text-slate-800">{profile.name}</p>
+              <p className="text-sm text-slate-600">{profile.email}</p>
+              {(profile.cooperative || profile.city) && <p className="text-xs text-slate-500">{[profile.cooperative, profile.city].filter(Boolean).join(' · ')}</p>}
+              {admin ? <span className="mt-2 inline-block rounded bg-slate-100 px-2 py-1 text-xs font-medium text-slate-700">Administrador</span> : (
+                <p className="mt-1 text-xs text-slate-500">
                   {PLAN_LABEL[profile.plan]}{profile.access_until ? ` · até ${fmtDate(profile.access_until)}` : ''}
                 </p>
               )}
             </div>
-            <button onClick={() => { setOpen(false); setEditing(true); }} className="flex w-full items-center gap-2 px-4 py-3 text-left text-gray-700 hover:bg-gray-50">
+            <button onClick={() => { setOpen(false); setEditing(true); }} className="flex w-full items-center gap-2 px-4 py-3 text-left text-slate-700 hover:bg-slate-50">
               <UserCog className="h-4 w-4" /> Meus dados
             </button>
-            <button onClick={() => confirm('Sair da conta?') && onLogout()} className="flex w-full items-center gap-2 px-4 py-3 text-left text-red-600 hover:bg-red-50">
+            <button onClick={() => confirm('Sair da conta?') && onLogout()} className="flex w-full items-center gap-2 px-4 py-3 text-left text-rose-700 hover:bg-rose-50">
               <LogOut className="h-4 w-4" /> Sair da conta
             </button>
           </div>
@@ -114,9 +148,9 @@ function NewPassword({ onDone }: { onDone: () => void }) {
     onDone();
   };
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 p-4">
+    <div className="flex min-h-screen items-center justify-center bg-slate-100 p-4">
       <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-6 shadow-2xl">
-        <h2 className="text-xl font-bold text-gray-900">Criar nova senha</h2>
+        <h2 className="text-xl font-bold text-slate-900">Criar nova senha</h2>
         <input className="field" type="password" autoComplete="new-password" placeholder="Mínimo 6 caracteres" value={pw} onChange={(e) => setPw(e.target.value)} required />
         <button disabled={busy} className="w-full rounded-lg bg-blue-600 py-3 font-semibold text-white hover:bg-blue-700 disabled:opacity-50">Salvar nova senha</button>
       </form>
@@ -154,10 +188,10 @@ function Shell() {
   if (path === '/privacidade') return <LegalPage kind="privacidade" />;
   if (path === '/demo') return <DemoShell trialDays={settings?.trial_days ?? 7} logged={!!session} />;
 
-  if (loading) return <div className="min-h-screen bg-slate-950"><Spinner /></div>;
+  if (loading) return <div className="min-h-screen bg-slate-100"><Spinner /></div>;
   if (recovery && session) return <NewPassword onDone={() => setRecovery(false)} />;
   if (!session) return <AuthPage trialDays={settings?.trial_days ?? 7} />;
-  if (!profile) return <div className="min-h-screen bg-slate-950"><Spinner label="Preparando sua conta…" /></div>;
+  if (!profile) return <div className="min-h-screen bg-slate-100"><Spinner label="Preparando sua conta…" /></div>;
 
   const admin = profile.role === 'admin';
   const state = accessState(profile);
@@ -165,15 +199,15 @@ function Shell() {
 
   const showAdmin = admin && adminView === 'admin';
   return (
-    <div className={`min-h-screen bg-gradient-to-br ${showAdmin ? 'from-slate-950 via-purple-950 to-slate-900' : 'from-slate-950 via-blue-950 to-slate-900'}`}>
-      <div className="mx-auto max-w-7xl px-3 py-5 md:px-4 md:py-6">
-        <header className="mb-5 flex items-center justify-between gap-3">
+    <div className="min-h-screen bg-slate-100">
+      <header className="bg-slate-900">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-3 py-3 md:px-4">
           <Logo sub />
           <div className="flex items-center gap-2">
             {admin && (
-              <div className="flex rounded-lg bg-white/10 p-1 text-sm">
+              <div className="flex rounded-lg border border-white/15 p-0.5 text-sm">
                 {(['admin', 'app'] as const).map((v) => (
-                  <button key={v} onClick={() => setAdminView(v)} className={`rounded-md px-3 py-1.5 font-medium ${adminView === v ? 'bg-white text-slate-900' : 'text-white'}`}>
+                  <button key={v} onClick={() => setAdminView(v)} className={`rounded-md px-3 py-1.5 font-medium ${adminView === v ? 'bg-white text-slate-900' : 'text-slate-300 hover:text-white'}`}>
                     {v === 'admin' ? 'Admin' : 'Minha frota'}
                   </button>
                 ))}
@@ -181,39 +215,41 @@ function Shell() {
             )}
             <UserMenu profile={profile} onLogout={signOut} />
           </div>
-        </header>
+        </div>
+      </header>
 
-        {!admin && <PlanBanner profile={profile} settings={settings} />}
+      {!admin && <div className="mx-auto max-w-7xl px-3 pt-4 md:px-4"><PlanBanner profile={profile} settings={settings} /></div>}
 
-        {showAdmin ? <AdminPanel /> : <FleetProvider userId={profile.id}><FleetTabs /></FleetProvider>}
+      {showAdmin
+        ? <main className="mx-auto max-w-7xl px-3 py-5 md:px-4 md:py-6"><AdminPanel /></main>
+        : <FleetProvider userId={profile.id}><FleetTabs /></FleetProvider>}
 
-        <footer className="mt-6 text-center text-xs text-blue-200/60">
-          FROTEX · <a href="/termos" className="underline">Termos</a> · <a href="/privacidade" className="underline">Privacidade</a>
-        </footer>
-      </div>
+      <footer className="pb-6 text-center text-xs text-slate-500">
+        FROTEX · <a href="/termos" className="underline">Termos</a> · <a href="/privacidade" className="underline">Privacidade</a>
+      </footer>
     </div>
   );
 }
 
 function DemoShell({ trialDays, logged }: { trialDays: number; logged: boolean }) {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900">
-      <div className="sticky top-0 z-30 bg-amber-400 px-4 py-2.5 text-center text-sm font-medium text-amber-950 shadow">
+    <div className="min-h-screen bg-slate-100">
+      <div className="bg-blue-600 px-4 py-2 text-center text-sm text-white">
         Demonstração com dados de exemplo — pode mexer à vontade, nada fica salvo.{' '}
-        <a href="/" className="ml-1 inline-block rounded-md bg-amber-950 px-3 py-1 font-semibold text-white hover:bg-amber-900">
+        <a href="/" className="ml-1 inline-block rounded-md bg-white px-3 py-1 font-semibold text-blue-700 hover:bg-blue-50">
           {logged ? 'Voltar para minha frota' : `Criar conta grátis (${trialDays} dias)`}
         </a>
       </div>
-      <div className="mx-auto max-w-7xl px-3 py-5 md:px-4 md:py-6">
-        <header className="mb-5 flex items-center justify-between gap-3">
+      <header className="bg-slate-900">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-3 py-3 md:px-4">
           <Logo sub />
-          <div className="text-right text-sm text-blue-100">
+          <div className="text-right text-sm text-slate-300">
             <p className="font-semibold text-white">Transportes Exemplo</p>
             <p className="text-xs">Coopervans Centro-Sul · Iguatu</p>
           </div>
-        </header>
-        <FleetProvider userId="demo" demo><FleetTabs /></FleetProvider>
-      </div>
+        </div>
+      </header>
+      <FleetProvider userId="demo" demo><FleetTabs /></FleetProvider>
     </div>
   );
 }

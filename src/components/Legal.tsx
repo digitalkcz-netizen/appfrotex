@@ -13,15 +13,15 @@ export const LEGAL = {
 export function LegalPage({ kind }: { kind: 'termos' | 'privacidade' }) {
   const termos = kind === 'termos';
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 p-4">
+    <div className="min-h-screen bg-slate-100 p-4">
       <div className="mx-auto max-w-3xl py-8">
         <div className="mb-6 flex items-center justify-between">
-          <Logo />
-          <a href="/" className="flex items-center gap-2 text-sm text-blue-200 hover:text-white"><ArrowLeft className="h-4 w-4" />Voltar</a>
+          <Logo light />
+          <a href="/" className="flex items-center gap-2 text-sm text-slate-500 hover:text-slate-900"><ArrowLeft className="h-4 w-4" />Voltar</a>
         </div>
-        <article className="space-y-4 rounded-2xl bg-white p-6 text-sm leading-relaxed text-gray-700 shadow-2xl md:p-8">
-          <h2 className="text-2xl font-bold text-gray-900">{termos ? 'Termos de Uso' : 'Política de Privacidade'}</h2>
-          <p className="text-xs text-gray-500">Última atualização: {LEGAL.atualizado}. Responsável: {LEGAL.empresa}, CNPJ {LEGAL.cnpj}.</p>
+        <article className="space-y-4 rounded-2xl bg-white p-6 text-sm leading-relaxed text-slate-700 border border-slate-200 shadow-sm md:p-8">
+          <h2 className="text-2xl font-bold text-slate-900">{termos ? 'Termos de Uso' : 'Política de Privacidade'}</h2>
+          <p className="text-xs text-slate-500">Última atualização: {LEGAL.atualizado}. Responsável: {LEGAL.empresa}, CNPJ {LEGAL.cnpj}.</p>
           {termos ? (
             <>
               <H>1. O serviço</H><p>O FROTEX é um aplicativo on-line para o cooperado registrar veículos, despesas e receitas e acompanhar o resultado da sua operação de transporte.</p>
@@ -45,4 +45,4 @@ export function LegalPage({ kind }: { kind: 'termos' | 'privacidade' }) {
     </div>
   );
 }
-const H = ({ children }: { children: React.ReactNode }) => <h3 className="pt-2 font-semibold text-gray-900">{children}</h3>;
+const H = ({ children }: { children: React.ReactNode }) => <h3 className="pt-2 font-semibold text-slate-900">{children}</h3>;

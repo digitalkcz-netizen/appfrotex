@@ -43,13 +43,13 @@ export function VehicleManager() {
       {!c.open && (
         <AddButton onClick={() => c.start()} label="Adicionar veículo">
           {vehicles.length > 0 && (
-            <p className="text-sm text-blue-100">{vehicles.length} veículo(s) · {count('active')} rodando · {count('maintenance')} em manutenção · {count('inactive')} parado(s)</p>
+            <p className="text-sm text-slate-600">{vehicles.length} veículo(s) · {count('active')} rodando · {count('maintenance')} em manutenção · {count('inactive')} parado(s)</p>
           )}
         </AddButton>
       )}
 
       {c.open && (
-        <FormShell title={c.editingId ? 'Editar veículo' : 'Novo veículo'} onSubmit={submit} onCancel={c.reset} saving={c.saving} color="bg-blue-600 hover:bg-blue-700">
+        <FormShell title={c.editingId ? 'Editar veículo' : 'Novo veículo'} onSubmit={submit} onCancel={c.reset} saving={c.saving}>
           <Field label="Placa"><input className="field uppercase" value={f.plate} maxLength={8} placeholder="ABC1D23" onChange={(e) => c.set({ plate: e.target.value })} required /></Field>
           <Field label="Modelo"><input className="field" value={f.model} placeholder="Ex.: Sprinter 416, Topic" onChange={(e) => c.set({ model: e.target.value })} required /></Field>
           <Field label="Ano"><input className="field" type="number" min={1950} max={2100} value={f.year} onChange={(e) => c.set({ year: e.target.value })} required /></Field>
@@ -80,12 +80,12 @@ export function VehicleManager() {
 
       <TableShell head={['Placa', 'Modelo', 'Serviço / linha', 'Tipo', 'Km', 'Situação', '']} isEmpty={vehicles.length === 0} empty="Nenhum veículo cadastrado. Comece adicionando seus topics e vans.">
         {vehicles.map((v) => (
-          <tr key={v.id} className="hover:bg-gray-50">
-            <td className="whitespace-nowrap px-4 py-3 font-semibold text-gray-900">{v.plate}</td>
-            <td className="whitespace-nowrap px-4 py-3 text-gray-600">{v.model} · {v.year} · {v.capacity} lug.</td>
-            <td className="px-4 py-3 text-gray-600"><Badge tone={v.service === 'vai_e_vem' ? 'blue' : 'purple'}>{SERVICE_LABEL[v.service]}</Badge> {v.route}</td>
-            <td className="whitespace-nowrap px-4 py-3 text-gray-600">{OWNERSHIP_LABEL[v.ownership]}{v.owner_name ? ` · ${v.owner_name}` : ''}</td>
-            <td className="whitespace-nowrap px-4 py-3 text-gray-600">{v.km != null ? <span className="flex items-center gap-1"><Gauge className="h-3.5 w-3.5" />{v.km.toLocaleString('pt-BR')}</span> : '—'}</td>
+          <tr key={v.id} className="hover:bg-slate-50">
+            <td className="whitespace-nowrap px-4 py-3 font-semibold text-slate-900">{v.plate}</td>
+            <td className="whitespace-nowrap px-4 py-3 text-slate-600">{v.model} · {v.year} · {v.capacity} lug.</td>
+            <td className="px-4 py-3 text-slate-600"><Badge tone={v.service === 'vai_e_vem' ? 'blue' : 'purple'}>{SERVICE_LABEL[v.service]}</Badge> {v.route}</td>
+            <td className="whitespace-nowrap px-4 py-3 text-slate-600">{OWNERSHIP_LABEL[v.ownership]}{v.owner_name ? ` · ${v.owner_name}` : ''}</td>
+            <td className="whitespace-nowrap px-4 py-3 text-slate-600">{v.km != null ? <span className="flex items-center gap-1"><Gauge className="h-3.5 w-3.5" />{v.km.toLocaleString('pt-BR')}</span> : '—'}</td>
             <td className="px-4 py-3"><Badge tone={statusTone[v.status]}>{STATUS_LABEL[v.status]}</Badge></td>
             <td className="px-4 py-3"><RowActions name={v.plate} onEdit={() => edit(v)} onDelete={() => del(v)} /></td>
           </tr>

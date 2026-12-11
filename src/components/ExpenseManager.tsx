@@ -56,13 +56,13 @@ export function ExpenseManager() {
   return (
     <div className="space-y-6">
       {!c.open && (
-        <AddButton onClick={() => c.start({ ...blank(), ...(vehicles.length === 1 ? { vehicle_id: vehicles[0].id } : {}) })} label="Lançar despesa" color="bg-red-600 hover:bg-red-700">
-          <p className="text-sm text-blue-100">Contas com vencimento (IPVA, parcela, seguro) ficam melhor em <strong className="text-white">Contas</strong>.</p>
+        <AddButton onClick={() => c.start({ ...blank(), ...(vehicles.length === 1 ? { vehicle_id: vehicles[0].id } : {}) })} label="Lançar despesa">
+          <p className="text-sm text-slate-600">Contas com vencimento (IPVA, parcela, seguro) ficam melhor em <strong className="text-slate-900">Contas</strong>.</p>
         </AddButton>
       )}
 
       {c.open && (
-        <FormShell title={c.editingId ? 'Editar despesa' : 'Nova despesa'} onSubmit={submit} onCancel={c.reset} saving={c.saving} color="bg-red-600 hover:bg-red-700">
+        <FormShell title={c.editingId ? 'Editar despesa' : 'Nova despesa'} onSubmit={submit} onCancel={c.reset} saving={c.saving}>
           <Field label="Data"><input className="field" type="date" value={f.date} onChange={(e) => c.set({ date: e.target.value })} required /></Field>
           <Field label="Veículo"><VehicleSelect value={f.vehicle_id} onChange={(v) => c.set({ vehicle_id: v })} allowGeneral /></Field>
           <Field label="Categoria"><CategorySelect value={f.category} onChange={(v) => c.set({ category: v })} /></Field>
@@ -71,7 +71,7 @@ export function ExpenseManager() {
             <Field label="Pago a"><PersonSelect value={f.person_id} onChange={(v) => c.set({ person_id: v })} empty="Selecione" /></Field>
           )}
           {f.category === FUEL && (
-            <Field label={<>Litros (opcional){perLiter && <span className="ml-2 font-normal text-gray-500">{brl(perLiter)}/litro</span>}</>}>
+            <Field label={<>Litros (opcional){perLiter && <span className="ml-2 font-normal text-slate-500">{brl(perLiter)}/litro</span>}</>}>
               <input className="field" inputMode="decimal" value={f.liters} placeholder="0" onChange={(e) => c.set({ liters: e.target.value })} />
             </Field>
           )}
@@ -83,7 +83,7 @@ export function ExpenseManager() {
       )}
 
       <div className="flex flex-wrap items-center gap-3">
-        <PeriodBar value={period} onChange={setPeriod} dark />
+        <PeriodBar value={period} onChange={setPeriod} />
         <select className="field !w-auto !py-1.5" value={vf} onChange={(e) => setVf(e.target.value)} aria-label="Filtrar veículo">
           <option value="all">Todos os veículos</option>
           <option value="general">Só despesas gerais</option>
@@ -93,20 +93,20 @@ export function ExpenseManager() {
           <option value="">Todas as categorias</option>
           {EXPENSE_CATEGORIES.map((x) => <option key={x}>{x}</option>)}
         </select>
-        <p className="text-sm text-blue-100">{list.length} despesa(s) · <strong className="text-white">{brl(total)}</strong></p>
+        <p className="text-sm text-slate-600">{list.length} despesa(s) · <strong className="text-slate-900">{brl(total)}</strong></p>
       </div>
 
       <TableShell head={['Data', 'Veículo', 'Categoria', 'Descrição', 'Valor', '']} isEmpty={list.length === 0} empty="Nenhuma despesa nesse período.">
         {list.map((x) => (
-          <tr key={x.id} className="hover:bg-gray-50">
-            <td className="whitespace-nowrap px-4 py-3 text-gray-900">{fmtDate(x.date)}</td>
-            <td className="px-4 py-3 font-medium text-gray-900">{plate(x.vehicle_id)}</td>
-            <td className="whitespace-nowrap px-4 py-3 text-gray-600">{x.category}</td>
-            <td className="px-4 py-3 text-gray-600">
+          <tr key={x.id} className="hover:bg-slate-50">
+            <td className="whitespace-nowrap px-4 py-3 text-slate-900">{fmtDate(x.date)}</td>
+            <td className="px-4 py-3 font-medium text-slate-900">{plate(x.vehicle_id)}</td>
+            <td className="whitespace-nowrap px-4 py-3 text-slate-600">{x.category}</td>
+            <td className="px-4 py-3 text-slate-600">
               {x.description || '—'}
-              <p className="text-xs text-gray-400">{[x.person_id && person(x.person_id), x.liters && `${x.liters.toLocaleString('pt-BR')} L`, x.odometer && `${x.odometer.toLocaleString('pt-BR')} km`].filter(Boolean).join(' · ')}</p>
+              <p className="text-xs text-slate-400">{[x.person_id && person(x.person_id), x.liters && `${x.liters.toLocaleString('pt-BR')} L`, x.odometer && `${x.odometer.toLocaleString('pt-BR')} km`].filter(Boolean).join(' · ')}</p>
             </td>
-            <td className="whitespace-nowrap px-4 py-3 font-semibold text-red-600">{brl(x.amount)}</td>
+            <td className="whitespace-nowrap px-4 py-3 font-semibold text-rose-700">{brl(x.amount)}</td>
             <td className="px-4 py-3"><RowActions name={`despesa de ${fmtDate(x.date)}`} onEdit={() => edit(x)} onDelete={() => confirm('Excluir esta despesa?') && remove('expenses', x.id)} /></td>
           </tr>
         ))}
