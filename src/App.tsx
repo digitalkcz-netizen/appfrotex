@@ -152,6 +152,7 @@ function Shell() {
   const path = window.location.pathname.replace(/\/+$/, '');
   if (path === '/termos') return <LegalPage kind="termos" />;
   if (path === '/privacidade') return <LegalPage kind="privacidade" />;
+  if (path === '/demo') return <DemoShell trialDays={settings?.trial_days ?? 7} logged={!!session} />;
 
   if (loading) return <div className="min-h-screen bg-slate-950"><Spinner /></div>;
   if (recovery && session) return <NewPassword onDone={() => setRecovery(false)} />;
@@ -189,6 +190,29 @@ function Shell() {
         <footer className="mt-6 text-center text-xs text-blue-200/60">
           FROTEX · <a href="/termos" className="underline">Termos</a> · <a href="/privacidade" className="underline">Privacidade</a>
         </footer>
+      </div>
+    </div>
+  );
+}
+
+function DemoShell({ trialDays, logged }: { trialDays: number; logged: boolean }) {
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900">
+      <div className="sticky top-0 z-30 bg-amber-400 px-4 py-2.5 text-center text-sm font-medium text-amber-950 shadow">
+        Demonstração com dados de exemplo — pode mexer à vontade, nada fica salvo.{' '}
+        <a href="/" className="ml-1 inline-block rounded-md bg-amber-950 px-3 py-1 font-semibold text-white hover:bg-amber-900">
+          {logged ? 'Voltar para minha frota' : `Criar conta grátis (${trialDays} dias)`}
+        </a>
+      </div>
+      <div className="mx-auto max-w-7xl px-3 py-5 md:px-4 md:py-6">
+        <header className="mb-5 flex items-center justify-between gap-3">
+          <Logo sub />
+          <div className="text-right text-sm text-blue-100">
+            <p className="font-semibold text-white">Transportes Exemplo</p>
+            <p className="text-xs">Coopervans Centro-Sul · Iguatu</p>
+          </div>
+        </header>
+        <FleetProvider userId="demo" demo><FleetTabs /></FleetProvider>
       </div>
     </div>
   );

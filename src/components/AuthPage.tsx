@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CheckCircle2, Lock, LogIn, Mail, Phone, Shield, TrendingUp, User, UserPlus, Users, Building2, MapPin } from 'lucide-react';
+import { CheckCircle2, Lock, LogIn, Mail, Phone, Shield, TrendingUp, User, UserPlus, Users, Building2, MapPin, PlayCircle } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { Logo } from './Logo';
 
@@ -43,8 +43,8 @@ export function AuthPage({ trialDays }: { trialDays: number }) {
   };
 
   const features = [
-    { icon: TrendingUp, tone: 'bg-green-500/20 text-green-400', title: 'Gestão completa', text: 'Receitas, despesas e lucro de cada veículo em um só lugar' },
-    { icon: Users, tone: 'bg-blue-500/20 text-blue-400', title: 'Taxa da cooperativa', text: 'Veja quanto vai para a cooperativa e quanto sobra para você' },
+    { icon: TrendingUp, tone: 'bg-green-500/20 text-green-400', title: 'Arrecadação de cada carro', text: 'Quanto cada topic e van rende por dia, semana e mês, e quanto sobra de lucro' },
+    { icon: Users, tone: 'bg-blue-500/20 text-blue-400', title: 'Equipe, contas e lembretes', text: 'Motoristas, cobradores, taxa da cooperativa, IPVA, seguro e parcelas sem esquecer nada' },
     { icon: Shield, tone: 'bg-purple-500/20 text-purple-400', title: 'Dados na nuvem', text: 'Acesse do celular ou do computador, sem perder nada' },
   ];
 
@@ -62,6 +62,9 @@ export function AuthPage({ trialDays }: { trialDays: number }) {
           <div className="rounded-xl border border-green-500/30 bg-green-500/10 p-4 text-sm text-green-200">
             <CheckCircle2 className="mr-1 inline h-4 w-4" /> <strong>{trialDays} dias grátis</strong> para testar, sem cartão. Exporte tudo para o Excel quando quiser.
           </div>
+          <a href="/demo" className="flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 p-4 font-semibold text-white hover:bg-white/20">
+            <PlayCircle className="h-5 w-5" /> Ver demonstração com dados de exemplo
+          </a>
         </div>
 
         <div className="rounded-2xl bg-white p-6 shadow-2xl sm:p-8">
@@ -111,6 +114,11 @@ export function AuthPage({ trialDays }: { trialDays: number }) {
 
           <div className="mt-5 text-center text-sm text-gray-500">
             {mode === 'login' && <button onClick={() => switchTo('forgot')} className="font-medium text-blue-600 hover:text-blue-700">Esqueci minha senha</button>}
+            {mode !== 'forgot' && (
+              <a href="/demo" className="mt-4 flex items-center justify-center gap-2 rounded-lg border border-blue-200 py-2.5 font-medium text-blue-700 hover:bg-blue-50 lg:hidden">
+                <PlayCircle className="h-4 w-4" /> Ver demonstração
+              </a>
+            )}
             {mode === 'forgot' && <button onClick={() => switchTo('login')} className="font-medium text-blue-600 hover:text-blue-700">Voltar para o login</button>}
             {mode === 'signup' && (
               <p className="text-xs">Ao criar a conta, você concorda com os <a href="/termos" className="text-blue-600 underline">Termos de Uso</a> e a <a href="/privacidade" className="text-blue-600 underline">Política de Privacidade</a>.</p>

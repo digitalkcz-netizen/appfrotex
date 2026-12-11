@@ -100,7 +100,7 @@ export function IncomeManager() {
 
 /** Fechamento do dia: lança a arrecadação de vários carros de uma vez. */
 function DayClose({ onClose }: { onClose: () => void }) {
-  const { vehicles, team, incomes, reload } = useFleet();
+  const { vehicles, team, incomes, reload, demo, save } = useFleet();
   const [date, setDate] = useState(today());
   const active = vehicles.filter((v) => v.status === 'active');
   const regular = (vid: string, role: string) => team.find((p) => p.active && p.vehicle_id === vid && p.role === role)?.id ?? '';
@@ -116,12 +116,17 @@ function DayClose({ onClose }: { onClose: () => void }) {
       .filter((x) => Number.isFinite(x.amount) && x.amount > 0);
     if (!items.length) return toast.error('Preencha o valor de pelo menos um carro.');
     setSaving(true);
-    const { error } = await supabase.from('incomes').insert(items.map(({ v, r, amount }) => ({
+    const rowsToSave = items.map(({ v, r, amount }) => ({
       date, vehicle_id: v.id, amount, trips: Math.max(1, Number(r.trips) || 1), route: v.route,
-      driver_id: r.driver_id || null, collector_id: regular(v.id, 'cobrador') || null, description: '',
-    })));
+      driver_id: r.driver_id || null, collector_id: regular(v.id, 'cobrador') || null, description: '', passengers: null,
+    }));
+    if (demo) {
+      for (const row of rowsToSave) await save('incomes', row, undefined, true);
+    } else {
+      const { error } = await supabase.from('incomes').insert(rowsToSave);
+      if (error) { setSaving(false); return toast.error(/row-level/i.test(error.message) ? 'Seu acesso está vencido. Renove para continuar lançando.' : 'Não foi possível salvar.'); }
+    }
     setSaving(false);
-    if (error) return toast.error(/row-level/i.test(error.message) ? 'Seu acesso está vencido. Renove para continuar lançando.' : 'Não foi possível salvar.');
     toast.success(`${items.length} carro(s) lançados em ${fmtDate(date)}.`);
     await reload();
     onClose();

@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { toast } from 'sonner';
 import { supabase } from '@/lib/supabase';
 import { fmtDate, today } from '@/lib/format';
+import { demoData } from '@/lib/demo';
 import { OWNERSHIP_LABEL, PAY_LABEL, RECUR_LABEL, ROLE_LABEL, SERVICE_LABEL, STATUS_LABEL, addDays } from '@/lib/fleet';
 
 export interface Vehicle {
@@ -41,6 +42,7 @@ interface FleetCtx {
   payBill: (b: Bill, date: string, amount: number) => Promise<boolean>;
   exportToExcel: () => Promise<void>;
   reload: () => Promise<void>;
+  demo: boolean;
 }
 
 const Ctx = createContext<FleetCtx | null>(null);
@@ -61,7 +63,7 @@ const friendly = (msg: string) =>
         ? msg.replace(/^.*?: /, '')
         : 'Não foi possível salvar. Verifique sua internet e tente de novo.';
 
-export function FleetProvider({ userId, children }: { userId: string; children: ReactNode }) {
+export function FleetProvider({ userId, demo = false, children }: { userId: string; demo?: boolean; children: ReactNode }) {
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [team, setTeam] = useState<Person[]>([]);
   const [expenses, setExpenses] = useState<Expense[]>([]);
@@ -70,6 +72,13 @@ export function FleetProvider({ userId, children }: { userId: string; children: 
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
+    if (demo) {
+      setLoading(false);
+      if (vehicles.length) return;
+      const d = demoData();
+      setVehicles(d.vehicles); setTeam(d.team); setExpenses(d.expenses); setIncomes(d.incomes); setBills(d.bills);
+      return;
+    }
     const [v, t, e, i, b] = await Promise.all([
       supabase.from('vehicles').select('id,plate,model,year,capacity,status,km,ownership,service,route,owner_name').order('plate'),
       supabase.from('team').select('id,name,role,phone,pay_type,pay_value,vehicle_id,active').order('name'),
@@ -84,7 +93,7 @@ export function FleetProvider({ userId, children }: { userId: string; children: 
     setIncomes(nums<Income>(i.data, ['amount', 'trips', 'passengers']));
     setBills(nums<Bill>(b.data, ['amount']));
     setLoading(false);
-  }, []);
+  }, [demo]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { load(); }, [load, userId]);
 
@@ -97,9 +106,19 @@ export function FleetProvider({ userId, children }: { userId: string; children: 
   const plate = (id: string | null) => (id ? vehicles.find((v) => v.id === id)?.plate ?? '—' : 'Geral');
   const person = (id: string | null) => (id ? team.find((p) => p.id === id)?.name ?? '—' : '—');
 
+  const setters = { vehicles: setVehicles, team: setTeam, expenses: setExpenses, incomes: setIncomes, bills: setBills } as Record<Table, (f: (rows: never[]) => unknown[]) => void>;
+  const sortRows = (table: Table, rows: Record<string, unknown>[]) =>
+    table === 'expenses' || table === 'incomes' ? [...rows].sort((a, b) => (String(a.date) < String(b.date) ? 1 : -1))
+      : table === 'bills' ? [...rows].sort((a, b) => (String(a.due_date) > String(b.due_date) ? 1 : -1)) : rows;
+  const demoSave = (table: Table, data: object, id?: string) => {
+    (setters[table] as unknown as (f: (rows: Record<string, unknown>[]) => unknown[]) => void)((rows) =>
+      sortRows(table, id ? rows.map((r) => (r.id === id ? { ...r, ...data } : r)) : [{ id: `demo-new-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, ...data }, ...rows]));
+  };
+
   const value: FleetCtx = {
-    vehicles, team, expenses, incomes, bills, loading, alerts, plate, person, reload: load,
+    vehicles, team, expenses, incomes, bills, loading, alerts, plate, person, reload: load, demo,
     async save(table, data, id, quiet) {
+      if (demo) { demoSave(table, data, id); if (!quiet) toast.success('Salvo (demonstração — nada é gravado).'); return true; }
       const payload = data as Record<string, unknown>;
       const { error } = id
         ? await supabase.from(table).update(payload).eq('id', id)
@@ -110,6 +129,7 @@ export function FleetProvider({ userId, children }: { userId: string; children: 
       return true;
     },
     async remove(table, id) {
+      if (demo) { (setters[table] as unknown as (f: (rows: { id: string }[]) => unknown[]) => void)((rows) => rows.filter((r) => r.id !== id)); toast.success('Excluído (demonstração).'); return true; }
       const { error } = await supabase.from(table).delete().eq('id', id);
       if (error) { toast.error(friendly(error.message)); return false; }
       toast.success('Excluído.');
@@ -117,6 +137,21 @@ export function FleetProvider({ userId, children }: { userId: string; children: 
       return true;
     },
     async payBill(b, date, amount) {
+      if (demo) {
+        const eid = `demo-new-${Date.now()}`;
+        demoSave('expenses', { id: eid, vehicle_id: b.vehicle_id, person_id: b.person_id, date, category: b.category, description: b.description, amount, liters: null, odometer: null });
+        setBills((rows) => {
+          const next = rows.map((r) => (r.id === b.id ? { ...r, paid_at: date, amount, expense_id: eid } : r));
+          if (b.recurrence !== 'none') {
+            const d = new Date(b.due_date + 'T12:00:00');
+            if (b.recurrence === 'weekly') d.setDate(d.getDate() + 7); else if (b.recurrence === 'monthly') d.setMonth(d.getMonth() + 1); else d.setFullYear(d.getFullYear() + 1);
+            next.push({ ...b, id: `demo-new-${Date.now()}-n`, due_date: d.toISOString().slice(0, 10), paid_at: null, expense_id: null });
+          }
+          return next.sort((x, y) => (x.due_date > y.due_date ? 1 : -1));
+        });
+        toast.success('Conta paga (demonstração).');
+        return true;
+      }
       const { error } = await supabase.rpc('pay_bill', { p_bill: b.id, p_date: date, p_amount: amount });
       if (error) { toast.error(friendly(error.message)); return false; }
       toast.success(b.recurrence === 'none' ? 'Conta paga e lançada nas despesas.' : 'Conta paga. A próxima já foi agendada.');
